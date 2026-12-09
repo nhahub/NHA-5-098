@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An illustrated data-model reference for the Beneath The Harvest Egypt agriculture and water-efficiency project.">
+  <title>Beneath The Harvest · Data Model</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5ed;
+      --surface: #fffefa;
+      --ink: #1d2d23;
+      --muted: #647568;
+      --line: #d7dfd2;
+      --dim: #4a7952;
+      --fact: #174e3b;
+      --bridge: #ae7a37;
+      --helper: #5a6780;
+      --soft: #e9eee5;
+      --highlight: #eef4df;
+      --sans: "Segoe UI", Arial, sans-serif;
+      --mono: Consolas, "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body {
+      margin: 0;
+      padding: 32px max(16px, calc((100vw - 1260px) / 2)) 64px;
+      background:
+        radial-gradient(ellipse at 92% 0, rgba(161, 185, 133, .2), transparent 30rem),
+        var(--bg);
+      color: var(--ink);
+      font: 15px/1.58 var(--sans);
+    }
+    a { color: var(--dim); }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #bb8b4b; outline-offset: 3px; }
+    .page { max-width: 1260px; margin: 0 auto; display: grid; gap: 30px; }
+    .masthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--dim); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: var(--fact); color: white; }
+    .brand-mark svg { width: 22px; height: 22px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 10px; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; letter-spacing: -.045em; }
+    h1 span { color: var(--dim); }
+    h2 { margin-bottom: 10px; font-size: 1.2rem; line-height: 1.25; letter-spacing: -.02em; }
+    h3 { margin-bottom: 8px; font-size: .97rem; }
+    .lede { max-width: 72ch; margin-bottom: 0; color: var(--muted); font-size: 1.02rem; }
+    .hero-tag {
+      flex: 0 0 auto;
+      margin-top: 16px;
+      padding: 8px 12px;
+      border: 1px solid #cbd9c4;
+      border-radius: 99px;
+      background: rgba(255,255,255,.62);
+      color: var(--dim);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .metric {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      box-shadow: 0 5px 16px rgba(34, 57, 39, .035);
+    }
+    .metric strong { display: block; color: var(--fact); font-size: 1.35rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .metric span { display: block; margin-top: 5px; color: var(--muted); font-size: .73rem; }
+    .card { border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 12px 34px rgba(34,57,39,.045); }
+    .diagram-card { overflow: hidden; }
+    .section-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 22px 24px 16px; }
+    .section-top h2 { margin-bottom: 4px; }
+    .section-top p { margin: 0; color: var(--muted); font-size: .83rem; }
+    .diagram-scroll { overflow-x: auto; overscroll-behavior-inline: contain; border-block: 1px solid var(--line); background:
+      radial-gradient(ellipse at 50% 40%, rgba(207, 225, 203, .3), transparent 60%),
+      #fbfcf8; }
+    .schema { display: block; width: 100%; min-width: 1120px; height: auto; }
+    .schema text { font-family: var(--sans); fill: var(--ink); }
+    .schema .rel { fill: none; stroke: #71836e; stroke-width: 2; }
+    .schema .edge-label { font-size: 12px; font-weight: 800; fill: #526952; }
+    .schema .flow-note { font-size: 13px; fill: var(--muted); }
+    .schema .tbl .body { fill: #fffefa; stroke: #cbd7c7; stroke-width: 1.5; }
+    .schema .tbl.dim .body { stroke: var(--dim); }
+    .schema .tbl.fact .body { stroke: var(--fact); stroke-width: 2; }
+    .schema .tbl.bridge .body { stroke: var(--bridge); }
+    .schema .head.dim { fill: var(--dim); }
+    .schema .head.fact { fill: var(--fact); }
+    .schema .head.bridge { fill: var(--bridge); }
+    .schema .name { fill: #fff; font-size: 16px; font-weight: 800; }
+    .schema .kind { fill: rgba(255,255,255,.82); font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+    .schema .field { font: 12px var(--mono); }
+    .schema .key { fill: #60725f; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+    .schema .small { fill: var(--muted); font-size: 11px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 9px 22px; padding: 13px 20px 16px; color: var(--muted); font-size: .78rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; }
+    .swatch.dim { background: var(--dim); }
+    .swatch.fact { background: var(--fact); }
+    .swatch.bridge { background: var(--bridge); }
+    .legend-line { width: 30px; height: 2px; background: #71836e; }
+    figcaption { padding: 0 20px 20px; color: var(--muted); font-size: .8rem; }
+    .pan-hint { display: none; color: var(--muted); font-size: .72rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    table { width: 100%; min-width: 730px; border-collapse: collapse; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--soft); color: #536457; font-size: .69rem; letter-spacing: .09em; text-transform: uppercase; }
+    td { color: var(--muted); font-size: .82rem; }
+    tr:last-child td { border-bottom: 0; }
+    td strong { color: var(--ink); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    code { padding: 1px 5px; border-radius: 4px; background: var(--soft); color: #294d37; font: .9em var(--mono); }
+    .content-section { display: grid; gap: 13px; }
+    .content-section > p { margin-bottom: 0; color: var(--muted); }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .info { padding: 20px; }
+    .info p:last-child { margin-bottom: 0; }
+    .info p, .info li { color: var(--muted); font-size: .86rem; }
+    .info ul { margin: 0; padding-left: 19px; }
+    .info li + li { margin-top: 7px; }
+    .helper-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .helper {
+      padding: 14px;
+      border: 1px solid #d5d9e3;
+      border-radius: 9px;
+      background: #f6f7fa;
+    }
+    .helper code { display: inline-block; margin-bottom: 8px; color: var(--helper); }
+    .helper p { margin: 0; color: var(--muted); font-size: .76rem; }
+    .callout {
+      padding: 15px 18px;
+      border-left: 4px solid var(--bridge);
+      border-radius: 0 9px 9px 0;
+      background: #fbf4e8;
+      color: #655438;
+      font-size: .85rem;
+    }
+    .callout strong { color: #845d24; }
+    .source-note { padding-top: 15px; border-top: 1px solid var(--line); color: var(--muted); font-size: .75rem; }
+    @media (max-width: 1180px) {
+      .pan-hint { display: block; }
+    }
+    @media (max-width: 900px) {
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .helper-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      body { padding: 22px 14px 42px; }
+      .masthead { display: block; }
+      .hero-tag { display: inline-block; margin-top: 16px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+      .helper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-top { display: block; padding: 18px; }
+      .pan-hint { display: block; margin-top: 6px !important; }
+      .schema { min-width: 1120px; }
+    }
+    @media print {
+      body { padding: 0; background: white; }
+      .page { gap: 18px; }
+      .card { box-shadow: none; break-inside: avoid; }
+      .diagram-scroll { overflow: visible; }
+      .schema { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 20V10m0 5c-5 0-7-2.5-7-7 4.5 0 7 2 7 7Zm0-3c0-4.5 2-7 7-7 0 4.5-2.5 7-7 7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          Beneath The Harvest · Model reference
+        </div>
+        <h1>Inside the <span>agriculture data model</span></h1>
+        <p class="lede">A constellation schema for crop production, irrigation, climate, soil, prices and seasons across Egypt’s governorates. Each fact table keeps its own grain; shared dimensions provide consistent filters.</p>
+      </div>
+      <div class="hero-tag">Power BI model · table map & relationships</div>
+    </header>
+
+    <section class="metrics" aria-label="Model summary">
+      <div class="metric"><strong>17</strong><span>Tables in the PBIX diagram</span></div>
+      <div class="metric"><strong>2</strong><span>Fact tables</span></div>
+      <div class="metric"><strong>8</strong><span>Dimensions</span></div>
+      <div class="metric"><strong>2</strong><span>Bridge tables</span></div>
+      <div class="metric"><strong>2010–24</strong><span>Year dimension span</span></div>
+    </section>
+
+    <section class="card diagram-card" aria-labelledby="schema-title">
+      <div class="section-top">
+        <div>
+          <h2 id="schema-title">Constellation schema</h2>
+          <p>Dimensions filter facts; facts do not join directly to each other.</p>
+        </div>
+        <p class="pan-hint">Swipe horizontally to inspect the full diagram →</p>
+      </div>
+      <figure>
+        <div class="diagram-scroll">
+          <svg class="schema" viewBox="0 0 1500 1180" role="img" aria-labelledby="diagram-title diagram-desc">
+            <title id="diagram-title">Beneath The Harvest agricultural data constellation schema</title>
+            <desc id="diagram-desc">Two central fact tables, FactAgriWater and FactClimate, are filtered by shared governorate and time dimensions, with crop and season dimensions for agriculture and bridge tables for governorate aliases and crop-season combinations.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#71836e"/></marker>
+            </defs>
+            <text class="flow-note" x="30" y="34">DIMENSIONS &amp; BRIDGES</text>
+            <text class="flow-note" x="620" y="34">FACT TABLES · EACH WITH ITS OWN GRAIN</text>
+            <text class="flow-note" x="1110" y="710">GEOGRAPHY SHARED ACROSS FACTS</text>
+
+            <path class="rel" d="M155 180 V260" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="164" y="202">1</text><text class="edge-label" x="164" y="252">*</text>
+            <path class="rel" d="M300 390 C410 390 500 420 620 420" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="312" y="381">1</text><text class="edge-label" x="600" y="412">*</text>
+            <path class="rel" d="M165 490 V590" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="175" y="512">1</text><text class="edge-label" x="175" y="582">1</text>
+            <path class="rel" d="M580 650 H620" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="584" y="640">1</text><text class="edge-label" x="606" y="640">*</text>
+            <path class="rel" d="M300 450 H325 V850 H340" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="306" y="440">1</text><text class="edge-label" x="328" y="842">*</text>
+            <path class="rel" d="M460 730 V825" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="469" y="752">1</text><text class="edge-label" x="469" y="818">*</text>
+            <path class="rel" d="M745 205 V340" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="754" y="228">1</text><text class="edge-label" x="754" y="332">*</text>
+            <path class="rel" d="M870 125 H1050" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="890" y="116">1</text><text class="edge-label" x="1032" y="116">*</text>
+            <path class="rel" d="M1175 205 V340" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="1184" y="228">1</text><text class="edge-label" x="1184" y="332">*</text>
+            <path class="rel" d="M1270 740 V650" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="1280" y="724">1</text><text class="edge-label" x="1280" y="666">*</text>
+            <path class="rel" d="M1090 820 H1030 V640 H1010" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="1068" y="810">1</text><text class="edge-label" x="1015" y="632">*</text>
+            <path class="rel" d="M1270 960 V990" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="1280" y="978">1:1</text>
+            <path class="rel" d="M1090 885 H955" marker-end="url(#arrow)"/>
+            <text class="edge-label" x="1068" y="875">1</text><text class="edge-label" x="960" y="875">*</text>
+
+            <g class="tbl dim" transform="translate(30 70)">
+              <rect class="body" width="250" height="110" rx="9"/>
+              <path class="head dim" d="M0 9a9 9 0 0 1 9-9h232a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">DimCropGroup</text><text class="kind" x="235" y="24" text-anchor="end">DIMENSION</text>
+              <text class="field" x="14" y="62">CropGroup_ID</text><text class="key" x="235" y="62" text-anchor="end">PK</text>
+              <text class="field" x="14" y="83">Crop_Group · Crop_Category</text>
+            </g>
+            <g class="tbl dim" transform="translate(30 260)">
+              <rect class="body" width="270" height="230" rx="9"/>
+              <path class="head dim" d="M0 9a9 9 0 0 1 9-9h252a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">DimCrops</text><text class="kind" x="255" y="24" text-anchor="end">DIMENSION · 94</text>
+              <text class="field" x="14" y="62">Crop_ID</text><text class="key" x="255" y="62" text-anchor="end">PK</text>
+              <text class="field" x="14" y="84">Crop · CropGroup_ID</text><text class="key" x="255" y="84" text-anchor="end">FK</text>
+              <text class="field" x="14" y="106">Season text · primary use</text>
+              <text class="field" x="14" y="128">Growing_Days min/max</text>
+              <text class="field" x="14" y="150">Water_Need min/max (mm)</text>
+              <text class="field" x="14" y="172">Water_Demand_Class</text>
+              <text class="field" x="14" y="194">Drought_Sensitivity</text>
+              <text class="small" x="14" y="217">Crop reference attributes</text>
+            </g>
+            <g class="tbl dim" transform="translate(30 590)">
+              <rect class="body" width="270" height="130" rx="9"/>
+              <path class="head dim" d="M0 9a9 9 0 0 1 9-9h252a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">DimCropPrice</text><text class="kind" x="255" y="24" text-anchor="end">DIM · 1:1</text>
+              <text class="field" x="14" y="62">Crop_ID</text><text class="key" x="255" y="62" text-anchor="end">FK</text>
+              <text class="field" x="14" y="84">Current_Price_EGP_per_Kg</text>
+              <text class="field" x="14" y="106">Current_Price_EGP_per_Ton</text>
+            </g>
+            <g class="tbl dim" transform="translate(340 590)">
+              <rect class="body" width="240" height="140" rx="9"/>
+              <path class="head dim" d="M0 9a9 9 0 0 1 9-9h222a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">DimSeason</text><text class="kind" x="225" y="24" text-anchor="end">DIM · 4</text>
+              <text class="field" x="14" y="62">Season_ID</text><text class="key" x="225" y="62" text-anchor="end">PK</text>
+              <text class="field" x="14" y="84">Season_Name</text>
+              <text class="small" x="14" y="111">Winter · Summer</text>
+              <text class="small" x="14" y="128">Nile · Perennial</text>
+            </g>
+            <g class="tbl bridge" transform="translate(340 825)">
+              <rect class="body" width="260" height="145" rx="9"/>
+              <path class="head bridge" d="M0 9a9 9 0 0 1 9-9h242a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">BridgeCropSeason</text><text class="kind" x="245" y="24" text-anchor="end">BRIDGE · 148</text>
+              <text class="field" x="14" y="62">Crop_ID</text><text class="key" x="245" y="62" text-anchor="end">FK</text>
+              <text class="field" x="14" y="84">Season_ID</text><text class="key" x="245" y="84" text-anchor="end">FK</text>
+              <text class="small" x="14" y="116">One row per crop-season pair</text>
+              <text class="small" x="14" y="134">Many-to-many lookup helper</text>
+            </g>
+            <g class="tbl dim" transform="translate(620 50)">
+              <rect class="body" width="250" height="155" rx="9"/>
+              <path class="head dim" d="M0 9a9 9 0 0 1 9-9h232a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">DimYear</text><text class="kind" x="235" y="24" text-anchor="end">DIM · 15</text>
+              <text class="field" x="14" y="62">Year</text><text class="key" x="235" y="62" text-anchor="end">PK</text>
+              <text class="field" x="14" y="84">Decade</text>
+              <text class="field" x="14" y="106">Has_Agriculture_Data</text>
+              <text class="field" x="14" y="128">Has_Climate_Data</text>
+              <text class="small" x="14" y="148">Is_Complete_Year</text>
+            </g>
+            <g class="tbl dim" transform="translate(1050 50)">
+              <rect class="body" width="250" height="155" rx="9"/>
+              <path class="head dim" d="M0 9a9 9 0 0 1 9-9h232a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">DimDate</text><text class="kind" x="235" y="24" text-anchor="end">DIM · 84</text>
+              <text class="field" x="14" y="62">Date_Key (YYYYMM)</text><text class="key" x="235" y="62" text-anchor="end">PK</text>
+              <text class="field" x="14" y="84">Year</text><text class="key" x="235" y="84" text-anchor="end">FK</text>
+              <text class="field" x="14" y="106">Month · Month_Name</text>
+              <text class="small" x="14" y="136">Monthly climate calendar</text>
+            </g>
+            <g class="tbl fact" transform="translate(620 340)">
+              <rect class="body" width="390" height="320" rx="10"/>
+              <path class="head fact" d="M0 10a10 10 0 0 1 10-10h370a10 10 0 0 1 10 10v33H0Z"/>
+              <text class="name" x="16" y="27">FactAgriWater</text><text class="kind" x="374" y="26" text-anchor="end">FACT · 12,289</text>
+              <text class="small" x="16" y="65">GRAIN · Year × Governorate × Crop × Season</text>
+              <text class="field" x="16" y="91">Year</text><text class="key" x="374" y="91" text-anchor="end">FK</text>
+              <text class="field" x="16" y="113">Governorate_ID</text><text class="key" x="374" y="113" text-anchor="end">FK</text>
+              <text class="field" x="16" y="135">Crop_ID · Season_ID</text><text class="key" x="374" y="135" text-anchor="end">FK</text>
+              <text class="field" x="16" y="171">Old / New / Total Area_Feddan</text>
+              <text class="field" x="16" y="195">Old / New / Total Production_Ton</text>
+              <text class="field" x="16" y="219">Productivity_Ton_Feddan</text>
+              <text class="field" x="16" y="243">Total_Irrigation_Water_m3</text>
+              <text class="field" x="16" y="267">Avg_Water_Req_m3_Feddan</text>
+              <text class="small" x="16" y="296">2010–2019 · 2019 incomplete</text>
+            </g>
+            <g class="tbl fact" transform="translate(1090 340)">
+              <rect class="body" width="360" height="310" rx="10"/>
+              <path class="head fact" d="M0 10a10 10 0 0 1 10-10h340a10 10 0 0 1 10 10v33H0Z"/>
+              <text class="name" x="16" y="27">FactClimate</text><text class="kind" x="344" y="26" text-anchor="end">FACT · 2,268</text>
+              <text class="small" x="16" y="65">GRAIN · Governorate × Month</text>
+              <text class="field" x="16" y="91">Governorate_ID · Date_Key</text><text class="key" x="344" y="91" text-anchor="end">FK</text>
+              <text class="field" x="16" y="127">Avg / Max / Min Temperature_C</text>
+              <text class="field" x="16" y="151">Precipitation_mm_per_day</text>
+              <text class="field" x="16" y="175">Relative_Humidity_Pct</text>
+              <text class="field" x="16" y="199">Solar_Radiation_MJ_m2_day</text>
+              <text class="field" x="16" y="223">Evapotranspiration_mm_day</text>
+              <text class="small" x="16" y="270">Jan 2018–Dec 2024</text>
+              <text class="small" x="16" y="290">Original ET retained separately</text>
+            </g>
+            <g class="tbl dim" transform="translate(1090 740)">
+              <rect class="body" width="360" height="220" rx="9"/>
+              <path class="head dim" d="M0 9a9 9 0 0 1 9-9h342a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">DimGovernorate</text><text class="kind" x="344" y="24" text-anchor="end">DIMENSION · 27</text>
+              <text class="field" x="14" y="62">Governorate_ID</text><text class="key" x="344" y="62" text-anchor="end">PK</text>
+              <text class="field" x="14" y="84">Governorate_Name · Governorate_Name_AR</text>
+              <text class="field" x="14" y="106">Latitude · Longitude</text>
+              <text class="field" x="14" y="128">Area_km2 · Population_2025</text>
+              <text class="field" x="14" y="150">Region_Type</text>
+              <text class="small" x="14" y="190">Shared geography for both fact tables</text>
+            </g>
+            <g class="tbl bridge" transform="translate(650 830)">
+              <rect class="body" width="300" height="140" rx="9"/>
+              <path class="head bridge" d="M0 9a9 9 0 0 1 9-9h282a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">BridgeGovAlias</text><text class="kind" x="285" y="24" text-anchor="end">BRIDGE · 31</text>
+              <text class="field" x="14" y="62">Alias_Name</text><text class="key" x="285" y="62" text-anchor="end">PK</text>
+              <text class="field" x="14" y="84">Governorate_ID</text><text class="key" x="285" y="84" text-anchor="end">FK</text>
+              <text class="small" x="14" y="116">Standardizes spelling variants</text>
+            </g>
+            <g class="tbl dim" transform="translate(1090 990)">
+              <rect class="body" width="360" height="150" rx="9"/>
+              <path class="head dim" d="M0 9a9 9 0 0 1 9-9h342a9 9 0 0 1 9 9v29H0Z"/>
+              <text class="name" x="14" y="25">DimSoil</text><text class="kind" x="344" y="24" text-anchor="end">DIM · 27 · 1:1 WITH GOVERNORATE</text>
+              <text class="field" x="14" y="62">Governorate_ID</text><text class="key" x="344" y="62" text-anchor="end">FK</text>
+              <text class="field" x="14" y="84">Soil_Texture · Sand/Silt/Clay</text>
+              <text class="field" x="14" y="106">pH · EC · Organic_Matter · CaCO3</text>
+              <text class="field" x="14" y="128">N · P · K · Bulk_Density</text>
+            </g>
+          </svg>
+        </div>
+        <div class="legend" aria-label="Diagram legend">
+          <span><i class="swatch dim"></i> Dimension</span>
+          <span><i class="swatch fact"></i> Fact table</span>
+          <span><i class="swatch bridge"></i> Bridge table</span>
+          <span><i class="legend-line"></i> Active relationship; arrow shows filter direction</span>
+          <span><b>1</b> one row / <b>*</b> many rows</span>
+        </div>
+        <figcaption>Relationship map follows the dataset documentation: dimensions filter facts; Year also links to the monthly date dimension; the bridge tables resolve alternate governorate spellings and crops grown in multiple seasons. DimSoil and DimCropPrice are documented as one-to-one lookups.</figcaption>
+      </figure>
+    </section>
+
+    <section class="content-section" aria-labelledby="tables-title">
+      <div>
+        <h2 id="tables-title">Tables at a glance</h2>
+        <p class="lede">The data model has 12 analytical tables. Five additional Power BI helper tables bring the PBIX diagram to 17 tables.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>Role</th><th>One row represents</th><th>Primary / joining key</th><th class="num">Rows</th></tr></thead>
+          <tbody>
+            <tr><td><strong><code>DimGovernorate</code></strong></td><td>Dimension</td><td>One Egyptian governorate</td><td><code>Governorate_ID</code></td><td class="num">27</td></tr>
+            <tr><td><strong><code>DimCrops</code></strong></td><td>Dimension</td><td>One crop and its reference attributes</td><td><code>Crop_ID</code></td><td class="num">94</td></tr>
+            <tr><td><strong><code>DimCropPrice</code></strong></td><td>Dimension</td><td>Current price for a crop</td><td><code>Crop_ID</code> (1:1)</td><td class="num">94</td></tr>
+            <tr><td><strong><code>DimCropGroup</code></strong></td><td>Dimension</td><td>One crop group/category</td><td><code>CropGroup_ID</code></td><td class="num">11</td></tr>
+            <tr><td><strong><code>DimSoil</code></strong></td><td>Dimension</td><td>Soil profile for one governorate</td><td><code>Governorate_ID</code> (1:1)</td><td class="num">27</td></tr>
+            <tr><td><strong><code>DimSeason</code></strong></td><td>Dimension</td><td>One agriculture season</td><td><code>Season_ID</code></td><td class="num">4</td></tr>
+            <tr><td><strong><code>DimYear</code></strong></td><td>Dimension</td><td>One year and availability flags</td><td><code>Year</code></td><td class="num">15</td></tr>
+            <tr><td><strong><code>DimDate</code></strong></td><td>Dimension</td><td>One month in the climate calendar</td><td><code>Date_Key</code> (YYYYMM)</td><td class="num">84</td></tr>
+            <tr><td><strong><code>FactAgriWater</code></strong></td><td>Fact</td><td>One year × governorate × crop × season</td><td><code>Year</code> + <code>Governorate_ID</code> + <code>Crop_ID</code> + <code>Season_ID</code></td><td class="num">12,289</td></tr>
+            <tr><td><strong><code>FactClimate</code></strong></td><td>Fact</td><td>One governorate × month</td><td><code>Governorate_ID</code> + <code>Date_Key</code></td><td class="num">2,268</td></tr>
+            <tr><td><strong><code>BridgeGovAlias</code></strong></td><td>Bridge</td><td>One spelling variant mapped to a governorate</td><td><code>Alias_Name</code> + <code>Governorate_ID</code></td><td class="num">31</td></tr>
+            <tr><td><strong><code>BridgeCropSeason</code></strong></td><td>Bridge</td><td>One allowed crop-season pair</td><td><code>Crop_ID</code> + <code>Season_ID</code></td><td class="num">148</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div>
+        <h2>Five Power BI helper tables</h2>
+        <p class="lede">These are present in the PBIX model diagram but do not add source-data rows to the constellation.</p>
+      </div>
+      <div class="helper-grid">
+        <article class="helper"><code>page1 Measures</code><p>Measure holder for the Agricultural Overview page.</p></article>
+        <article class="helper"><code>Crops Measures</code><p>Measure holder for crop and water-efficiency analysis.</p></article>
+        <article class="helper"><code>Land page measures</code><p>Measure holder for old/new land comparisons.</p></article>
+        <article class="helper"><code>Page 6 Measures</code><p>Measure holder for Crop Selection calculations.</p></article>
+        <article class="helper"><code>IndicatorSwitch</code><p>Disconnected selector for the Crop Opportunity Matrix indicator.</p></article>
+      </div>
+      <p class="source-note">The PBIX DiagramLayout was inspected and contains these 17 table nodes. The four measure tables hold 38 DAX measures according to the accompanying Power BI documentation.</p>
+    </section>
+
+    <section class="two-col">
+      <article class="card info">
+        <h2>Fact grains & measure meanings</h2>
+        <ul>
+          <li><strong>FactAgriWater:</strong> yearly crop/season records, including old-land, new-land and total area, production, productivity and irrigation-water measures.</li>
+          <li><strong>FactClimate:</strong> monthly governorate observations for average/max/min temperature, precipitation, humidity, solar radiation and evapotranspiration.</li>
+          <li><strong>Productivity:</strong> production ÷ area, in tons per feddan. One feddan = 4,200 m².</li>
+          <li><strong>Total irrigation water:</strong> area × average water requirement; the unit note is 1 mm = 4.2 m³ per feddan.</li>
+          <li><strong>Water productivity:</strong> production × 1,000 ÷ irrigation water, in kg/m³. Water per ton is irrigation water ÷ production.</li>
+          <li>Area is counted per crop and season, so summed crop area can exceed the physical land area.</li>
+        </ul>
+      </article>
+      <article class="card info">
+        <h2>Relationship & modeling rules</h2>
+        <ul>
+          <li>Use one-to-many relationships with single-direction filters from dimensions to facts, as documented.</li>
+          <li><code>DimYear</code> filters yearly agriculture and <code>DimDate</code>; <code>DimDate</code> filters monthly climate.</li>
+          <li><code>DimGovernorate</code> and crop/season dimensions provide shared context; do not directly join the two fact tables.</li>
+          <li>Use <code>BridgeGovAlias</code> to normalize spelling differences before joining locations.</li>
+          <li>Use <code>BridgeCropSeason</code> for crops with multiple valid seasons rather than storing multi-value season text in a key.</li>
+          <li><code>DimCropPrice</code> and <code>DimSoil</code> are described as one-to-one lookups to crop and governorate respectively.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="content-section">
+      <h2>Model scope & cautions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Documented scope</th><th>Modeling implication</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Agriculture time coverage</strong></td><td>2010–2019; 2019 is incomplete (53 crops vs about 80 expected, with area about 15% lower).</td><td>Use the completeness flag and exclude 2019 from trend comparisons unless its partial coverage is explicitly intended.</td></tr>
+            <tr><td><strong>Climate time coverage</strong></td><td>January 2018–December 2024; overlaps agriculture only in 2018–2019.</td><td>Climate and crop measures cannot be joined across the full agriculture period without a stated imputation/averaging method.</td></tr>
+            <tr><td><strong>Climate geography</strong></td><td>Several governorates share NASA grid cells and therefore identical monthly values.</td><td>Do not interpret climate differences among governorates sharing a cell.</td></tr>
+            <tr><td><strong>Corrections</strong></td><td>Zero-area/positive-production rows and impossible yields were estimated; climate evapotranspiration was recalculated with FAO-56 Penman–Monteith (wind 2 m/s and elevation 50 m assumed).</td><td>Preserve <code>Corrected_Flag</code> and original evapotranspiration; distinguish estimated values from direct observations.</td></tr>
+            <tr><td><strong>Source and metadata gaps</strong></td><td>Exact table-to-source mappings and soil sources require owner confirmation; price placeholders and a date-palm water-need mismatch remain.</td><td>Validate provenance, prices and crop-water metadata before applying the model to planning decisions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><strong>Model boundary:</strong> the constellation organizes the project's cleaned data for analysis. It is not the AI prediction engine. The whitepaper's irrigation type, soil-moisture and NPK-rate inputs are not columns in these 12 data tables; they would need to be supplied separately or treated as assumptions.</div>
+    </section>
+
+    <footer class="source-note">
+      Model details summarized from the supplied Egypt Agriculture &amp; Water Data Documentation and Power BI + Model Documentation. The 17 PBIX table names were also checked against the embedded PBIX DiagramLayout in <em>Beneath the harvest.zip</em>. The internal DataModel binary and DAX definitions were not independently decoded here.
+    </footer>
+  </main>
+</body>
+</html>
